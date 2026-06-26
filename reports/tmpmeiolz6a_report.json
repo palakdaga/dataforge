@@ -1,0 +1,31 @@
+{
+  "file": "tmpmeiolz6a.csv",
+  "timestamp": "2026-06-27T00:23:16.675402",
+  "before": {
+    "rows": 100,
+    "columns": 7,
+    "missing_ratio": 0.0,
+    "duplicates": 0,
+    "outlier_columns": 0
+  },
+  "after": {
+    "rows": 100,
+    "columns": 7,
+    "missing_ratio": 0.0,
+    "duplicates": 0,
+    "outlier_columns": 0
+  },
+  "cleaning_strategy": "standard",
+  "actions_taken": [
+    "Standardised datetime format in 'hire_date'"
+  ],
+  "validation_passed": true,
+  "validation_errors": [],
+  "retry_count": 0,
+  "pipeline_errors": [],
+  "llm_summary": "Cleaning pipeline completed using standard strategy. Processed 100 rows (7 columns). Validation passed \u2713.",
+  "export_formats": [
+    "csv",
+    "parquet"
+  ]
+}

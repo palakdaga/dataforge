@@ -1,0 +1,37 @@
+{
+  "file": "tmprwaixpa5.csv",
+  "timestamp": "2026-06-27T00:23:16.891887",
+  "before": {
+    "rows": 210,
+    "columns": 7,
+    "missing_ratio": 0.02857142857142857,
+    "duplicates": 6,
+    "outlier_columns": 2
+  },
+  "after": {
+    "rows": 203,
+    "columns": 7,
+    "missing_ratio": 0.0,
+    "duplicates": 0,
+    "outlier_columns": 0
+  },
+  "cleaning_strategy": "standard",
+  "actions_taken": [
+    "Removed 6 duplicate rows",
+    "Filled 23 missing in 'age' with median (50)",
+    "Filled 18 missing in 'salary' with median (7.88e+04)",
+    "Clipped 1 outliers in 'age' to [-16.75, 113.2]",
+    "Clipped 1 outliers in 'salary' to [-2.185e+04, 1.745e+05]",
+    "Standardised datetime format in 'hire_date'",
+    "Filtered 1 invalid geo values in 'latitude'"
+  ],
+  "validation_passed": true,
+  "validation_errors": [],
+  "retry_count": 0,
+  "pipeline_errors": [],
+  "llm_summary": "Cleaning pipeline completed using standard strategy. Processed 210 rows (7 columns). Removed 7 rows during cleaning. Eliminated 6 duplicate rows. Reduced missing values from 2.9% to 0.0%. Validation passed \u2713.",
+  "export_formats": [
+    "csv",
+    "parquet"
+  ]
+}

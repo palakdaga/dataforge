@@ -1,0 +1,34 @@
+{
+  "file": "tmp_8grneh5.csv",
+  "timestamp": "2026-06-27T00:23:16.714419",
+  "before": {
+    "rows": 505,
+    "columns": 6,
+    "missing_ratio": 0.005610561056105611,
+    "duplicates": 5,
+    "outlier_columns": 0
+  },
+  "after": {
+    "rows": 500,
+    "columns": 6,
+    "missing_ratio": 0.0,
+    "duplicates": 0,
+    "outlier_columns": 0
+  },
+  "cleaning_strategy": "standard",
+  "actions_taken": [
+    "Removed 5 duplicate rows",
+    "Filled 11 missing in 'quantity' with median (25)",
+    "Filled 6 missing in 'price' with median (261.8)",
+    "Standardised datetime format in 'order_date'"
+  ],
+  "validation_passed": true,
+  "validation_errors": [],
+  "retry_count": 0,
+  "pipeline_errors": [],
+  "llm_summary": "Cleaning pipeline completed using standard strategy. Processed 505 rows (6 columns). Removed 5 rows during cleaning. Eliminated 5 duplicate rows. Reduced missing values from 0.6% to 0.0%. Validation passed \u2713.",
+  "export_formats": [
+    "csv",
+    "parquet"
+  ]
+}

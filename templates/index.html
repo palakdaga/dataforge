@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DataForge — AI Data Cleaning Pipeline</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* ── Reset & Variables ─────────────────────────────────── */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg-primary: #0a0e1a;
+            --bg-secondary: #111827;
+            --bg-card: #1a1f35;
+            --bg-card-hover: #1f2545;
+            --border: #2a3055;
+            --border-glow: #4f46e5;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --accent: #6366f1;
+            --accent-light: #818cf8;
+            --accent-glow: rgba(99, 102, 241, 0.3);
+            --success: #10b981;
+            --success-bg: rgba(16, 185, 129, 0.1);
+            --warning: #f59e0b;
+            --warning-bg: rgba(245, 158, 11, 0.1);
+            --error: #ef4444;
+            --error-bg: rgba(239, 68, 68, 0.1);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ── Ambient Background ───────────────────────────────── */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(ellipse at 20% 50%, rgba(99, 102, 241, 0.08) 0%, transparent 50%),
+                        radial-gradient(ellipse at 80% 20%, rgba(139, 92, 246, 0.06) 0%, transparent 50%),
+                        radial-gradient(ellipse at 50% 80%, rgba(59, 130, 246, 0.05) 0%, transparent 50%);
+            z-index: -1;
+            animation: ambientFloat 20s ease-in-out infinite alternate;
+        }
+
+        @keyframes ambientFloat {
+            from { transform: translate(0, 0) rotate(0deg); }
+            to { transform: translate(-2%, 1%) rotate(1deg); }
+        }
+
+        /* ── Layout ───────────────────────────────────────────── */
+        .container {
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 40px 24px;
+        }
+
+        /* ── Header ───────────────────────────────────────────── */
+        .header {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--accent), #8b5cf6);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: 0 0 30px var(--accent-glow);
+        }
+
+        .logo-text {
+            font-size: 32px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--text-primary), var(--accent-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 16px;
+            font-weight: 400;
+            line-height: 1.6;
+        }
+
+        .subtitle strong {
+            color: var(--accent-light);
+            font-weight: 600;
+        }
+
+        /* ── Upload Zone ──────────────────────────────────────── */
+        .upload-zone {
+            border: 2px dashed var(--border);
+            border-radius: var(--radius);
+            padding: 64px 32px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            background: var(--bg-card);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-zone::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.03), rgba(139, 92, 246, 0.03));
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .upload-zone:hover, .upload-zone.drag-over {
+            border-color: var(--accent);
+            box-shadow: 0 0 40px var(--accent-glow);
+        }
+
+        .upload-zone:hover::before, .upload-zone.drag-over::before {
+            opacity: 1;
+        }
+
+        .upload-icon {
+            font-size: 56px;
+            margin-bottom: 16px;
+            display: block;
+            transition: transform 0.3s;
+        }
+
+        .upload-zone:hover .upload-icon {
+            transform: translateY(-4px);
+        }
+
+        .upload-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .upload-hint {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .upload-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 20px;
+            padding: 12px 28px;
+            background: linear-gradient(135deg, var(--accent), #7c3aed);
+            color: white;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+        .upload-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px var(--accent-glow);
+        }
+
+        input[type="file"] { 
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border-width: 0;
+        }
+
+        /* ── Progress Section ─────────────────────────────────── */
+        .progress-section {
+            display: none;
+            margin-top: 32px;
+        }
+
+        .progress-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 32px;
+        }
+
+        .progress-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .progress-title {
+            font-size: 16px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 3px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .progress-time {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            height: 8px;
+            background: var(--bg-secondary);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), #8b5cf6);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+            width: 0%;
+            position: relative;
+        }
+
+        .progress-bar::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            width: 40px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2));
+            animation: shimmer 1.5s infinite;
+        }
+
+        @keyframes shimmer {
+            from { opacity: 0; }
+            50% { opacity: 1; }
+            to { opacity: 0; }
+        }
+
+        .progress-message {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        /* ── Results Section ──────────────────────────────────── */
+        .results-section {
+            display: none;
+            margin-top: 32px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ── Status Badge ─────────────────────────────────────── */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 24px;
+        }
+
+        .status-badge.success {
+            background: var(--success-bg);
+            color: var(--success);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .status-badge.warning {
+            background: var(--warning-bg);
+            color: var(--warning);
+            border: 1px solid rgba(245, 158, 11, 0.2);
+        }
+
+        .status-badge.error {
+            background: var(--error-bg);
+            color: var(--error);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        /* ── Metrics Grid ─────────────────────────────────────── */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .metric-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 20px;
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .metric-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .metric-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .metric-value {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .metric-sub {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .metric-value.good { color: var(--success); }
+        .metric-value.warn { color: var(--warning); }
+        .metric-value.bad { color: var(--error); }
+
+        /* ── Actions List ─────────────────────────────────────── */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .actions-list {
+            list-style: none;
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.8;
+        }
+
+        .actions-list li::before {
+            content: '→';
+            color: var(--accent-light);
+            margin-right: 8px;
+            font-weight: 600;
+        }
+
+        .insight-text {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.7;
+            white-space: pre-wrap;
+        }
+
+        /* ── Download Buttons ─────────────────────────────────── */
+        .download-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .download-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            min-width: 220px;
+            gap: 8px;
+            padding: 14px 24px;
+            border-radius: var(--radius-sm);
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+            border: none;
+            font-family: inherit;
+        }
+
+        .download-btn.primary {
+            background: linear-gradient(135deg, var(--success), #059669);
+            color: white;
+        }
+
+        .download-btn.secondary {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+
+        /* ── Reset Button ─────────────────────────────────────── */
+        .reset-btn {
+            display: block;
+            margin: 24px auto 0;
+            padding: 10px 24px;
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+        .reset-btn:hover {
+            color: var(--text-primary);
+            border-color: var(--text-muted);
+        }
+
+        /* ── Pipeline Steps ───────────────────────────────────── */
+        .pipeline-steps {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            margin: 20px 0 0;
+            flex-wrap: wrap;
+        }
+
+        .step {
+            font-size: 11px;
+            padding: 5px 12px;
+            border-radius: 20px;
+            background: var(--bg-secondary);
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+
+        .step.active {
+            background: var(--accent-glow);
+            color: var(--accent-light);
+            border-color: var(--accent);
+        }
+
+        .step.done {
+            background: var(--success-bg);
+            color: var(--success);
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+
+        .step-arrow {
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+
+        /* ── Error Section ────────────────────────────────────── */
+        .error-section {
+            display: none;
+            margin-top: 32px;
+        }
+
+        .error-box {
+            background: var(--error-bg);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            border-radius: var(--radius);
+            padding: 24px;
+            color: var(--error);
+        }
+
+        /* ── Responsive ───────────────────────────────────────── */
+        @media (max-width: 600px) {
+            .container { padding: 24px 16px; }
+            .upload-zone { padding: 40px 20px; }
+            .logo-text { font-size: 24px; }
+            .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon">⚡</div>
+                <span class="logo-text">DataForge</span>
+            </div>
+            <p class="subtitle">
+                Upload any CSV or Parquet → <strong>6 AI agents</strong> auto-detect, analyze, and clean it → Download results
+            </p>
+        </header>
+
+        <!-- Upload Zone -->
+        <div class="upload-zone" id="uploadZone">
+            <span class="upload-icon">📄</span>
+            <div class="upload-title">Drop your CSV or Parquet here</div>
+            <div class="upload-hint">or click to browse • any schema, any size</div>
+            <label class="upload-btn" for="fileInput" id="browseBtn">
+                <span>📁</span> Choose File
+            </label>
+            <input type="file" id="fileInput" accept=".csv,.parquet,.parq,.pq,application/vnd.apache.parquet,application/octet-stream">
+        </div>
+
+        <!-- Progress -->
+        <div class="progress-section" id="progressSection">
+            <div class="progress-card">
+                <div class="progress-header">
+                    <div class="progress-title">
+                        <div class="spinner" id="spinner"></div>
+                        <span id="progressTitleText">Processing...</span>
+                    </div>
+                    <span class="progress-time" id="progressTime">0.0s</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar" id="progressBar"></div>
+                </div>
+                <div class="progress-message" id="progressMessage">Starting pipeline...</div>
+
+                <div class="pipeline-steps" id="pipelineSteps">
+                    <span class="step" data-step="ingest">Ingest</span>
+                    <span class="step-arrow">→</span>
+                    <span class="step" data-step="schema">Schema</span>
+                    <span class="step-arrow">→</span>
+                    <span class="step" data-step="quality">Quality</span>
+                    <span class="step-arrow">→</span>
+                    <span class="step" data-step="clean">Clean</span>
+                    <span class="step-arrow">→</span>
+                    <span class="step" data-step="validate">Validate</span>
+                    <span class="step-arrow">→</span>
+                    <span class="step" data-step="report">Report</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results -->
+        <div class="results-section" id="resultsSection">
+            <div id="statusBadge" class="status-badge success">
+                ✓ Cleaning Complete
+            </div>
+
+            <!-- Metrics -->
+            <div class="metrics-grid" id="metricsGrid"></div>
+
+            <!-- Downloads -->
+            <div class="card">
+                <div class="card-title">📥 Download Results</div>
+                <div class="download-row">
+                    <button class="download-btn primary" id="downloadCsv" type="button">
+                        <span>📊</span> Download Cleaned CSV
+                    </button>
+                    <button class="download-btn primary" id="downloadParquet" type="button" style="background: linear-gradient(135deg, #3b82f6, #2563eb);">
+                        <span>📦</span> Download Cleaned Parquet
+                    </button>
+                    <button class="download-btn secondary" id="downloadReport" type="button">
+                        <span>📋</span> Download Report (JSON)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="card" id="actionsCard" style="display:none">
+                <div class="card-title">🔧 Cleaning Actions</div>
+                <ul class="actions-list" id="actionsList"></ul>
+            </div>
+
+            <!-- Insights -->
+            <div class="card" id="insightsCard" style="display:none">
+                <div class="card-title">💡 AI Analysis</div>
+                <div class="insight-text" id="insightsText"></div>
+            </div>
+
+            <button class="reset-btn" onclick="resetUI()">↻ Clean Another Dataset</button>
+        </div>
+
+        <!-- Error -->
+        <div class="error-section" id="errorSection">
+            <div class="error-box">
+                <strong>❌ Pipeline Error</strong>
+                <p id="errorMessage" style="margin-top:8px;font-size:14px;"></p>
+            </div>
+            <button class="reset-btn" onclick="resetUI()">↻ Try Again</button>
+        </div>
+    </div>
+
+    <script>
+        const uploadZone = document.getElementById('uploadZone');
+        const fileInput = document.getElementById('fileInput');
+        const browseBtn = document.getElementById('browseBtn');
+        const progressSection = document.getElementById('progressSection');
+        const resultsSection = document.getElementById('resultsSection');
+        const errorSection = document.getElementById('errorSection');
+
+        let currentJobId = null;
+        let pollInterval = null;
+
+        function openFilePicker() {
+            fileInput.value = '';
+            fileInput.click();
+        }
+
+        // ── Drag & Drop ──────────────────────────────────────
+        browseBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            openFilePicker();
+        });
+
+        uploadZone.addEventListener('click', (e) => {
+            if (e.target.closest('label, button')) return;
+            openFilePicker();
+        });
+
+        uploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadZone.classList.add('drag-over');
+        });
+        uploadZone.addEventListener('dragleave', () => {
+            uploadZone.classList.remove('drag-over');
+        });
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadZone.classList.remove('drag-over');
+            if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+        });
+        fileInput.addEventListener('change', () => {
+            if (fileInput.files.length) handleFile(fileInput.files[0]);
+        });
+
+        // ── Upload File ──────────────────────────────────────
+        async function handleFile(file) {
+            const name = (file.name || '').toLowerCase();
+            const isSupported = name.endsWith('.csv') || name.endsWith('.parquet') || name.endsWith('.parq') || name.endsWith('.pq');
+            if (!isSupported) {
+                alert('Please upload a CSV or Parquet file.');
+                return;
+            }
+
+            uploadZone.style.display = 'none';
+            progressSection.style.display = 'block';
+            resultsSection.style.display = 'none';
+            errorSection.style.display = 'none';
+
+            document.getElementById('progressTitleText').textContent = `Processing ${file.name}`;
+
+            const form = new FormData();
+            form.append('file', file);
+
+            try {
+                const res = await fetch('/upload', { method: 'POST', body: form });
+
+                if (!res.ok) {
+                    if (res.status === 413) {
+                        throw new Error(`File too large (${(file.size / 1024 / 1024).toFixed(0)} MB). Max upload is 2 GB. Consider using a sampled subset.`);
+                    }
+                    // Try to get error JSON, fall back to status text
+                    try {
+                        const err = await res.json();
+                        throw new Error(err.error || `Server error: ${res.status}`);
+                    } catch {
+                        throw new Error(`Server error: ${res.status} ${res.statusText}`);
+                    }
+                }
+
+                const data = await res.json();
+                if (data.error) throw new Error(data.error);
+
+                currentJobId = data.job_id;
+                startPolling();
+            } catch (err) {
+                showError(err.message);
+            }
+        }
+
+        // ── Poll Status ──────────────────────────────────────
+        function startPolling() {
+            pollInterval = setInterval(async () => {
+                try {
+                    const res = await fetch(`/status/${currentJobId}`);
+                    const data = await res.json();
+
+                    // Update progress
+                    document.getElementById('progressBar').style.width = data.progress + '%';
+                    document.getElementById('progressMessage').textContent = data.message;
+                    document.getElementById('progressTime').textContent = data.elapsed + 's';
+
+                    // Update pipeline step indicators
+                    updateSteps(data.progress);
+
+                    if (data.status === 'complete') {
+                        clearInterval(pollInterval);
+                        showResults(data);
+                    } else if (data.status === 'error') {
+                        clearInterval(pollInterval);
+                        showError(data.error || data.message);
+                    }
+                } catch (err) {
+                    // Network error — keep trying
+                }
+            }, 500);
+        }
+
+        function updateSteps(progress) {
+            const steps = document.querySelectorAll('.step');
+            const thresholds = [10, 25, 40, 60, 80, 95];
+            steps.forEach((step, i) => {
+                if (progress >= thresholds[i] + 10) {
+                    step.classList.add('done');
+                    step.classList.remove('active');
+                } else if (progress >= thresholds[i]) {
+                    step.classList.add('active');
+                    step.classList.remove('done');
+                } else {
+                    step.classList.remove('active', 'done');
+                }
+            });
+        }
+
+        // ── Download Helper ───────────────────────────────────
+        async function downloadFile(url, fallbackName) {
+            try {
+                const res = await fetch(url);
+                if (!res.ok) {
+                    const err = await res.json().catch(() => ({}));
+                    alert(err.error || `Download failed: ${res.status}`);
+                    return;
+                }
+
+                // Get filename from Content-Disposition header if available
+                const disposition = res.headers.get('Content-Disposition');
+                let filename = fallbackName;
+                if (disposition && disposition.includes('filename=')) {
+                    const match = disposition.match(/filename[^;=\n]*=['"]*([^'";\n]*)['"]*/) ||
+                                  disposition.match(/filename\*=(?:UTF-8''|utf-8'')([^;\n]*)/i);
+                    if (match && match[1]) {
+                        filename = decodeURIComponent(match[1]);
+                    }
+                }
+
+                const blob = await res.blob();
+                const blobUrl = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = blobUrl;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(blobUrl);
+            } catch (err) {
+                alert('Download failed: ' + err.message);
+            }
+        }
+
+        // ── Show Results ─────────────────────────────────────
+        function showResults(data) {
+            progressSection.style.display = 'none';
+            resultsSection.style.display = 'block';
+
+            const r = data.report || {};
+            const before = r.before || {};
+            const after = r.after || {};
+
+            // Status badge
+            const badge = document.getElementById('statusBadge');
+            if (r.validation_passed) {
+                badge.className = 'status-badge success';
+                badge.textContent = '✓ Validation Passed — Dataset Cleaned';
+            } else {
+                badge.className = 'status-badge warning';
+                badge.textContent = '⚠ Cleaned with Warnings';
+            }
+
+            // Metrics
+            const missingBefore = (before.missing_ratio || 0);
+            const missingAfter = (after.missing_ratio || 0);
+            const rowsBefore = before.rows || 0;
+            const rowsAfter = after.rows || 0;
+            const dupesBefore = before.duplicates || 0;
+            const dupesAfter = after.duplicates || 0;
+            const rowReduction = rowsBefore > 0 ? ((rowsBefore - rowsAfter) / rowsBefore * 100) : 0;
+
+            const grid = document.getElementById('metricsGrid');
+            grid.innerHTML = `
+                <div class="metric-card">
+                    <div class="metric-label">Rows</div>
+                    <div class="metric-value">${rowsAfter.toLocaleString()}</div>
+                    <div class="metric-sub">${rowsBefore.toLocaleString()} → ${rowsAfter.toLocaleString()}</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Missing Values</div>
+                    <div class="metric-value ${missingAfter < 0.01 ? 'good' : 'warn'}">${(missingAfter * 100).toFixed(1)}%</div>
+                    <div class="metric-sub">was ${(missingBefore * 100).toFixed(1)}%</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Duplicates</div>
+                    <div class="metric-value ${dupesAfter === 0 ? 'good' : 'warn'}">${dupesAfter}</div>
+                    <div class="metric-sub">was ${dupesBefore.toLocaleString()}</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Strategy</div>
+                    <div class="metric-value" style="font-size:18px;color:var(--accent-light)">${r.strategy || 'standard'}</div>
+                    <div class="metric-sub">${r.validation_passed ? 'passed' : 'warnings'}</div>
+                </div>
+            `;
+
+            // Download buttons — use fetch+blob to avoid SSL/browser download issues
+            document.getElementById('downloadCsv').onclick = (e) => {
+                e.preventDefault();
+                downloadFile(`/download/${currentJobId}`, 'cleaned_data.csv');
+            };
+            document.getElementById('downloadParquet').onclick = (e) => {
+                e.preventDefault();
+                downloadFile(`/download-parquet/${currentJobId}`, 'cleaned_data.parquet');
+            };
+            document.getElementById('downloadReport').onclick = (e) => {
+                e.preventDefault();
+                downloadFile(`/download-report/${currentJobId}`, 'report.json');
+            };
+
+            // Actions list
+            const actions = r.actions || [];
+            if (actions.length > 0) {
+                document.getElementById('actionsCard').style.display = 'block';
+                document.getElementById('actionsList').innerHTML = actions
+                    .map(a => `<li>${a}</li>`)
+                    .join('');
+            }
+
+            // Insights
+            const insights = r.insights || '';
+            const anomaly = r.anomaly_analysis || '';
+            const combined = [insights, anomaly].filter(Boolean).join('\n\n');
+            if (combined) {
+                document.getElementById('insightsCard').style.display = 'block';
+                document.getElementById('insightsText').textContent = combined;
+            }
+        }
+
+        // ── Show Error ───────────────────────────────────────
+        function showError(msg) {
+            progressSection.style.display = 'none';
+            errorSection.style.display = 'block';
+            document.getElementById('errorMessage').textContent = msg;
+        }
+
+        // ── Reset ────────────────────────────────────────────
+        function resetUI() {
+            uploadZone.style.display = '';
+            progressSection.style.display = 'none';
+            resultsSection.style.display = 'none';
+            errorSection.style.display = 'none';
+            fileInput.value = '';
+            currentJobId = null;
+            if (pollInterval) clearInterval(pollInterval);
+
+            // Reset steps
+            document.querySelectorAll('.step').forEach(s => s.classList.remove('active', 'done'));
+            document.getElementById('progressBar').style.width = '0%';
+            document.getElementById('actionsCard').style.display = 'none';
+            document.getElementById('insightsCard').style.display = 'none';
+        }
+    </script>
+</body>
+</html>

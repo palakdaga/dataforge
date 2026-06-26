@@ -1,0 +1,32 @@
+{
+  "file": "8d45026d_yellow_tripdata_2015-01_cleaned.csv",
+  "timestamp": "2026-06-27T00:27:11.942057",
+  "before": {
+    "rows": 199999,
+    "columns": 19,
+    "missing_ratio": 0.0,
+    "duplicates": 0,
+    "outlier_columns": 1
+  },
+  "after": {
+    "rows": 199999,
+    "columns": 19,
+    "missing_ratio": 0.0,
+    "duplicates": 0,
+    "outlier_columns": 0
+  },
+  "cleaning_strategy": "standard",
+  "actions_taken": [
+    "Standardised datetime format in 'tpep_pickup_datetime'",
+    "Standardised datetime format in 'tpep_dropoff_datetime'"
+  ],
+  "validation_passed": true,
+  "validation_errors": [],
+  "retry_count": 0,
+  "pipeline_errors": [],
+  "llm_summary": "**Data Cleaning Pipeline Summary**\n\nThe data cleaning pipeline was successfully executed, resulting in a refined dataset with no changes to the overall structure. The dataset retained its original 199,999 rows and 19 columns, with no missing values or duplicate records detected before or after cleaning.\n\nThe most notable changes were made to the datetime formats in the 'tpep_pickup_datetime' and 'tpep_dropoff_datetime' columns, which were standardized to ensure consistency throughout the dataset. This standardization is crucial for facilitating accurate temporal analysis and data modeling.\n\nKey metrics remain unchanged, with no missing values or duplicates introduced during the cleaning process. The validation check passed with no retries needed, confirming the pipeline's effectiveness in refining the data without compromising its integrity. Overall, the cleaning pipeline has enhanced the dataset's quality and readiness for downstream analysis and modeling tasks.",
+  "export_formats": [
+    "csv",
+    "parquet"
+  ]
+}

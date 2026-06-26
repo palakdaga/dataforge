@@ -1,0 +1,70 @@
+2026-06-27 00:26:56,035 │ INFO    │ root                      │ Logging initialised → logs/pipeline_2026-06-27.log
+2026-06-27 00:26:56,042 │ INFO    │ src.graph                 │ LangGraph pipeline compiled successfully
+2026-06-27 00:26:56,216 │ INFO    │ werkzeug                  │ [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5050
+ * Running on http://10.184.14.32:5050
+2026-06-27 00:26:56,216 │ INFO    │ werkzeug                  │ [33mPress CTRL+C to quit[0m
+2026-06-27 00:26:56,226 │ INFO    │ werkzeug                  │  * Restarting with stat
+2026-06-27 00:26:58,184 │ INFO    │ root                      │ Logging initialised → logs/pipeline_2026-06-27.log
+2026-06-27 00:26:58,189 │ INFO    │ src.graph                 │ LangGraph pipeline compiled successfully
+2026-06-27 00:26:58,207 │ WARNING │ werkzeug                  │  * Debugger is active!
+2026-06-27 00:26:58,221 │ INFO    │ werkzeug                  │  * Debugger PIN: 900-176-797
+2026-06-27 00:27:00,898 │ INFO    │ werkzeug                  │ 10.184.14.32 - - [27/Jun/2026 00:27:00] "GET / HTTP/1.1" 200 -
+2026-06-27 00:27:06,437 │ INFO    │ IngestionAgent            │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+2026-06-27 00:27:06,437 │ INFO    │ werkzeug                  │ 10.184.14.32 - - [27/Jun/2026 00:27:06] "POST /upload HTTP/1.1" 200 -
+2026-06-27 00:27:06,438 │ INFO    │ IngestionAgent            │ [Ingestion Agent] Starting …
+2026-06-27 00:27:06,470 │ INFO    │ src.utils.chunking        │ File has 199,999 rows (encoding=utf-8)
+2026-06-27 00:27:06,470 │ INFO    │ src.utils.chunking        │ Loading entire file …
+2026-06-27 00:27:06,961 │ INFO    │ IngestionAgent            │ Loaded 199,999 rows × 19 columns from 8d45026d_yellow_tripdata_2015-01_cleaned.csv (encoding=utf-8)
+2026-06-27 00:27:06,962 │ INFO    │ werkzeug                  │ 10.184.14.32 - - [27/Jun/2026 00:27:06] "GET /status/8d45026d HTTP/1.1" 200 -
+2026-06-27 00:27:06,962 │ INFO    │ IngestionAgent            │ Columns: ['VendorID', 'tpep_pickup_datetime', 'tpep_dropoff_datetime', 'passenger_count', 'trip_distance', 'pickup_longitude', 'pickup_latitude', 'RateCodeID', 'store_and_fwd_flag', 'dropoff_longitude', 'dropoff_latitude', 'payment_type', 'fare_amount', 'extra', 'mta_tax', 'tip_amount', 'tolls_amount', 'improvement_surcharge', 'total_amount']
+2026-06-27 00:27:06,962 │ INFO    │ IngestionAgent            │ [Ingestion Agent] Completed ✓
+2026-06-27 00:27:06,963 │ INFO    │ SchemaDetectionAgent      │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+2026-06-27 00:27:06,963 │ INFO    │ SchemaDetectionAgent      │ [Schema Detection Agent] Starting …
+2026-06-27 00:27:07,279 │ INFO    │ SchemaDetectionAgent      │ Schema summary: {'numerical': 12, 'datetime': 2, 'geo': 4, 'categorical': 1}
+2026-06-27 00:27:07,279 │ INFO    │ SchemaDetectionAgent      │ [Schema Detection Agent] Completed ✓
+2026-06-27 00:27:07,279 │ INFO    │ DataQualityAgent          │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+2026-06-27 00:27:07,280 │ INFO    │ DataQualityAgent          │ [Data Quality Agent] Starting …
+2026-06-27 00:27:07,488 │ INFO    │ werkzeug                  │ 10.184.14.32 - - [27/Jun/2026 00:27:07] "GET /status/8d45026d HTTP/1.1" 200 -
+2026-06-27 00:27:07,950 │ INFO    │ werkzeug                  │ 10.184.14.32 - - [27/Jun/2026 00:27:07] "GET /status/8d45026d HTTP/1.1" 200 -
+2026-06-27 00:27:08,451 │ INFO    │ werkzeug                  │ 10.184.14.32 - - [27/Jun/2026 00:27:08] "GET /status/8d45026d HTTP/1.1" 200 -
+2026-06-27 00:27:08,950 │ INFO    │ werkzeug                  │ 10.184.14.32 - - [27/Jun/2026 00:27:08] "GET /status/8d45026d HTTP/1.1" 200 -
+2026-06-27 00:27:09,018 │ INFO    │ httpx                     │ HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-27 00:27:09,040 │ INFO    │ src.llm.engine            │ LLM cross-column analysis: 3 anomalies found — Several cross-column anomalies were detected, including trips with zero distance but high fares, dropoff times before pickup times, and zero passenger count with non-zero trip distance.
+2026-06-27 00:27:09,040 │ INFO    │ DataQualityAgent          │ Cross-column: 3 anomalies — Several cross-column anomalies were detected, including trips with zero distance but high fares, dropoff times before pickup times, and zero passenger count with non-zero trip distance.
+2026-06-27 00:27:09,452 │ INFO    │ werkzeug                  │ 10.184.14.32 - - [27/Jun/2026 00:27:09] "GET /status/8d45026d HTTP/1.1" 200 -
+2026-06-27 00:27:09,778 │ INFO    │ httpx                     │ HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-27 00:27:09,786 │ INFO    │ DataQualityAgent          │ Missing: 0.0% overall | Duplicates: 0 | Outlier columns: 1
+2026-06-27 00:27:09,786 │ INFO    │ DataQualityAgent          │ [Data Quality Agent] Completed ✓
+2026-06-27 00:27:09,949 │ INFO    │ werkzeug                  │ 10.184.14.32 - - [27/Jun/2026 00:27:09] "GET /status/8d45026d HTTP/1.1" 200 -
+2026-06-27 00:27:10,338 │ INFO    │ httpx                     │ HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-27 00:27:10,341 │ INFO    │ src.llm.engine            │ LLM strategy decision: standard — The dataset has a low number of columns with outliers and no columns with high missing ratios, so a standard cleaning strategy is sufficient.
+2026-06-27 00:27:10,341 │ INFO    │ src.graph                 │ [Router] LLM decision: STANDARD — The dataset has a low number of columns with outliers and no columns with high missing ratios, so a standard cleaning strategy is sufficient.
+2026-06-27 00:27:10,344 │ INFO    │ CleaningAgent             │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+2026-06-27 00:27:10,344 │ INFO    │ CleaningAgent             │ [Cleaning Agent] Starting …
+2026-06-27 00:27:10,370 │ INFO    │ CleaningAgent             │ Strategy: standard (retry #0)
+2026-06-27 00:27:10,448 │ INFO    │ werkzeug                  │ 10.184.14.32 - - [27/Jun/2026 00:27:10] "GET /status/8d45026d HTTP/1.1" 200 -
+2026-06-27 00:27:10,563 │ INFO    │ CleaningAgent             │ Applied 2 cleaning actions
+2026-06-27 00:27:10,563 │ INFO    │ CleaningAgent             │ [Cleaning Agent] Completed ✓
+2026-06-27 00:27:10,564 │ INFO    │ ValidationAgent           │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+2026-06-27 00:27:10,564 │ INFO    │ ValidationAgent           │ [Validation Agent] Starting …
+2026-06-27 00:27:10,637 │ INFO    │ ValidationAgent           │ Validation PASSED ✓
+2026-06-27 00:27:10,637 │ INFO    │ ValidationAgent           │ [Validation Agent] Completed ✓
+2026-06-27 00:27:10,638 │ INFO    │ src.graph                 │ [Healer] Validation passed → report
+2026-06-27 00:27:10,638 │ INFO    │ ReportingAgent            │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+2026-06-27 00:27:10,638 │ INFO    │ ReportingAgent            │ [Reporting Agent] Starting …
+2026-06-27 00:27:10,951 │ INFO    │ werkzeug                  │ 10.184.14.32 - - [27/Jun/2026 00:27:10] "GET /status/8d45026d HTTP/1.1" 200 -
+2026-06-27 00:27:11,464 │ INFO    │ werkzeug                  │ 10.184.14.32 - - [27/Jun/2026 00:27:11] "GET /status/8d45026d HTTP/1.1" 200 -
+2026-06-27 00:27:11,940 │ INFO    │ httpx                     │ HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-06-27 00:27:11,958 │ INFO    │ werkzeug                  │ 10.184.14.32 - - [27/Jun/2026 00:27:11] "GET /status/8d45026d HTTP/1.1" 200 -
+2026-06-27 00:27:12,462 │ INFO    │ werkzeug                  │ 10.184.14.32 - - [27/Jun/2026 00:27:12] "GET /status/8d45026d HTTP/1.1" 200 -
+2026-06-27 00:27:12,969 │ INFO    │ werkzeug                  │ 10.184.14.32 - - [27/Jun/2026 00:27:12] "GET /status/8d45026d HTTP/1.1" 200 -
+2026-06-27 00:27:13,449 │ INFO    │ werkzeug                  │ 10.184.14.32 - - [27/Jun/2026 00:27:13] "GET /status/8d45026d HTTP/1.1" 200 -
+2026-06-27 00:27:13,968 │ INFO    │ werkzeug                  │ 10.184.14.32 - - [27/Jun/2026 00:27:13] "GET /status/8d45026d HTTP/1.1" 200 -
+2026-06-27 00:27:13,969 │ INFO    │ ReportingAgent            │ Saved cleaned CSV → data/processed/8d45026d_yellow_tripdata_2015-01_cleaned_cleaned.csv
+2026-06-27 00:27:14,164 │ INFO    │ ReportingAgent            │ Saved cleaned Parquet → data/processed/8d45026d_yellow_tripdata_2015-01_cleaned_cleaned.parquet
+2026-06-27 00:27:14,165 │ INFO    │ ReportingAgent            │ Saved report     → reports/8d45026d_yellow_tripdata_2015-01_cleaned_report.json
+2026-06-27 00:27:14,167 │ INFO    │ ReportingAgent            │ [Reporting Agent] Completed ✓
+2026-06-27 00:27:14,452 │ INFO    │ werkzeug                  │ 10.184.14.32 - - [27/Jun/2026 00:27:14] "GET /status/8d45026d HTTP/1.1" 200 -
+2026-06-27 00:27:15,965 │ INFO    │ werkzeug                  │ 10.184.14.32 - - [27/Jun/2026 00:27:15] "GET /download/8d45026d HTTP/1.1" 200 -

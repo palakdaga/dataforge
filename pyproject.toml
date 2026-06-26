@@ -1,0 +1,28 @@
+[project]
+name = "cleaner"
+version = "0.1.0"
+description = "Multi-Agent Data Cleaning Pipeline"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "pandas>=2.0.0",
+    "pyarrow>=15.0.0",
+    "langchain>=0.1.0",
+    "langgraph>=0.0.26",
+    "pydantic>=2.0.0",
+    "python-dotenv>=1.0.0",
+    "flask>=3.0.0",
+]
+
+[tool.ruff]
+line-length = 88
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP"]
+ignore = ["E501"]  # let Black or manual formatting handle long lines
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+addopts = "-v"
